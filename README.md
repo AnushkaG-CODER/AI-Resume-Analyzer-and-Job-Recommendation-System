@@ -89,7 +89,7 @@ ai_resume_analyzer/
 │
 ├── data/
 │   ├── job_roles.csv
-│   └── skill_dictionary.csv
+│   
 │
 ├── sample_resumes/
 │
