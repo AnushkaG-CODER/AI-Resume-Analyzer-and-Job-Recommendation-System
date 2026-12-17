@@ -1,0 +1,11 @@
+Test Case ID,Test Scenario,Input,Expected Result,Status
+TC01,Valid PDF Resume,Data Analyst PDF,Resume should be parsed successfully,Pass
+TC02,Valid DOCX Resume,Data Scientist DOCX,Resume should be parsed successfully,Pass
+TC03,Frontend Developer Resume,Frontend Resume,Frontend Developer should receive a high match score,Pass
+TC04,Data Analyst Resume,Data Analyst Resume,Relevant data roles should be recommended,Pass
+TC05,Resume with no technical skills,Unrelated PDF,No technical skills message should appear,Pass
+TC06,Missing skills identification,Resume missing some required skills,Missing skills should be displayed,Pass
+TC07,Learning roadmap generation,Resume with missing skills,Learning roadmap should be generated,Pass
+TC08,Multiple job recommendations,Technical Resume,Job roles should be ranked by match score,Pass
+TC09,Invalid file format,TXT file,Unsupported format should be rejected,Pass
+TC10,Empty resume,Blank PDF,Appropriate validation message should appear,Pass
