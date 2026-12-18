@@ -72,6 +72,10 @@ The project uses Natural Language Processing (NLP) techniques, TF-IDF vectorizat
 
 ## 5. Project Structure
 
+
+## 5. Project Structure
+
+```text
 ai_resume_analyzer/
 │
 ├── app.py
@@ -92,11 +96,14 @@ ai_resume_analyzer/
 │   └── job_roles.csv
 │
 ├── sample_resumes/
+│
 ├── reports/
 │
 └── tests/
     ├── test_questions.csv
     └── test_cases.csv
+```
+
 
 ## 6. System Workflow
 
@@ -211,7 +218,7 @@ Important considerations:
 
 - Matching scores are estimates based on resume content and predefined job-role requirements.
 - Match scores do not represent hiring probability or guarantee job selection.
-- A missing keyword does not necessarily mean that a person lacks the corresponding ability.
+- A missing keyword does nost necessarily mean that a person lacks the corresponding ability.
 - The system may not recognize every skill, synonym, or professional experience.
 - Users should verify important recommendations before making career decisions.
 - Personal and confidential resume information should be handled securely.
