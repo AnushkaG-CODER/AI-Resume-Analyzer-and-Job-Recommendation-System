@@ -1,4 +1,4 @@
-
+import re
 import streamlit as st
 import pandas as pd
 import altair as alt
@@ -7,6 +7,266 @@ from resume_parser import extract_resume_text
 from skill_extractor import extract_skills
 from job_matcher import match_resume_with_jobs
 from roadmap_generator import generate_learning_roadmap
+from io import BytesIO
+from xml.sax.saxutils import escape
+
+from reportlab.lib import colors
+from reportlab.lib.pagesizes import A4
+from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
+from reportlab.lib.units import inch
+from reportlab.platypus import (
+    SimpleDocTemplate,
+    Paragraph,
+    Spacer,
+    Table,
+    TableStyle,
+    KeepTogether
+)
+
+
+def extract_candidate_details(resume_text):
+
+    lines = [
+        line.strip()
+        for line in resume_text.split("\n")
+        if line.strip()
+    ]
+
+    # Extract candidate name from the first suitable line
+    candidate_name = "Not identified"
+
+    for line in lines[:8]:
+        if (
+            len(line.split()) in range(2, 5)
+            and not any(char.isdigit() for char in line)
+            and "@" not in line
+            and not any(word in line.lower() for word in [
+                "resume", "curriculum vitae", "phone", "email",
+                "linkedin", "github"
+            ])
+        ):
+            candidate_name = line
+            break
+
+    # Extract education information
+    education = "Not identified"
+
+    for line in lines:
+        if re.search(
+            r"\b(B\.?Tech|B\.?E\.?|M\.?Tech|M\.?E\.?|"
+            r"Bachelor|Master|Diploma|BSc|MSc|Ph\.?D)\b",
+            line,
+            re.IGNORECASE
+        ):
+            education = line
+            break
+
+    return candidate_name, education
+
+
+def add_page_footer(canvas, doc):
+    canvas.saveState()
+
+    # Footer line
+    canvas.setStrokeColor(colors.HexColor("#5426A8"))
+    canvas.setLineWidth(1)
+    canvas.line(40, 35, A4[0] - 40, 35)
+
+    # Footer text
+    canvas.setFont("Helvetica", 8)
+    canvas.setFillColor(colors.HexColor("#5426A8"))
+
+    canvas.drawString(
+        40,
+        22,
+        "AI Resume Analyzer | Career Guidance Report"
+    )
+
+    # Page number
+    canvas.drawRightString(
+        A4[0] - 40,
+        22,
+        f"Page {doc.page}"
+    )
+
+    canvas.restoreState()
+
+
+def generate_pdf_report(
+    extracted_skills,
+    results,
+    selected_role,
+    score,
+    matched_skills,
+    missing_skills,
+    roadmap,
+    candidate_name,
+    education,
+    resume_filename
+):
+    buffer = BytesIO()
+
+    pdf = SimpleDocTemplate(
+        buffer,
+        pagesize=A4,
+        rightMargin=40,
+        leftMargin=40,
+        topMargin=40,
+        bottomMargin=40
+    )
+
+    styles = getSampleStyleSheet()
+    content = []
+
+    title_style = ParagraphStyle(
+        "CustomTitle",
+        parent=styles["Title"],
+        textColor=colors.HexColor("#5426A8"),
+        fontSize=20,
+        spaceAfter=15
+    )
+
+    heading_style = ParagraphStyle(
+        "CustomHeading",
+        parent=styles["Heading2"],
+        textColor=colors.HexColor("#5426A8"),
+        spaceBefore=12,
+        spaceAfter=8
+    )
+
+    content.append(Paragraph(
+        "AI Resume Analyzer and Job Recommendation System",
+        title_style
+    ))
+
+    content.append(Paragraph(
+        "Resume Analysis Report",
+        styles["Heading2"]
+    ))
+
+    content.append(Spacer(1, 15))
+
+    content.append(Paragraph("Candidate Profile Summary", heading_style))
+
+    profile_data = [
+        ["Candidate Name", escape(str(candidate_name))],
+        ["Education", escape(str(education))],
+        ["Resume File", escape(str(resume_filename))],
+        ["Selected Job Role", escape(str(selected_role))]
+    ]
+
+    profile_table = Table(
+        profile_data,
+        colWidths=[130, 320]
+    )
+
+    profile_table.setStyle(TableStyle([
+        ("BACKGROUND", (0, 0), (0, -1), colors.HexColor("#5426A8")),
+        ("TEXTCOLOR", (0, 0), (0, -1), colors.white),
+        ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
+        ("PADDING", (0, 0), (-1, -1), 8),
+        ("VALIGN", (0, 0), (-1, -1), "MIDDLE")
+    ]))
+
+    content.append(profile_table)
+    content.append(Spacer(1, 15))
+
+    content.append(Paragraph("1. Extracted Technical Skills", heading_style))
+
+    for category, skills in extracted_skills.items():
+        skill_text = ", ".join(escape(str(skill)) for skill in skills)
+        content.append(Paragraph(
+            f"<b>{escape(str(category))}:</b> {skill_text or 'None'}",
+            styles["BodyText"]
+        ))
+
+    content.append(Paragraph("2. Recommended Job Roles", heading_style))
+
+    role_data = [["Job Role", "Estimated Match"]]
+
+    for result in results:
+        role_data.append([
+            result["job_role"],
+            f'{float(result["match_percentage"]):.2f}%'
+        ])
+
+    role_table = Table(role_data, colWidths=[300, 150])
+    role_table.setStyle(TableStyle([
+        ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#5426A8")),
+        ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
+        ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
+        ("PADDING", (0, 0), (-1, -1), 8),
+        ("VALIGN", (0, 0), (-1, -1), "MIDDLE")
+    ]))
+
+    content.append(role_table)
+
+    content.append(KeepTogether([
+        Paragraph("3. Selected Job Role", heading_style),
+        Paragraph(
+            f"<b>{escape(str(selected_role))}</b> - "
+            f"{score:.2f}% estimated match",
+            styles["BodyText"]
+        )
+    ]))
+
+    content.append(Paragraph("4. Matched Skills", heading_style))
+    content.append(Paragraph(
+        ", ".join(escape(str(skill)) for skill in matched_skills)
+        or "None",
+        styles["BodyText"]
+    ))
+
+    content.append(Paragraph("5. Skills to Improve", heading_style))
+    content.append(Paragraph(
+        ", ".join(escape(str(skill)) for skill in missing_skills)
+        or "None",
+        styles["BodyText"]
+    ))
+
+    
+    content.append(Paragraph("6. Learning Roadmap", heading_style))
+
+    if roadmap:
+        for item in roadmap:
+            content.append(Paragraph(
+                f"<b>{escape(str(item['skill']))}</b>",
+                styles["BodyText"]
+            ))
+
+            content.append(Paragraph(
+                escape(str(item["suggestion"])),
+                styles["BodyText"]
+            ))
+
+            content.append(Spacer(1, 6))
+    else:
+        content.append(Paragraph(
+            "No additional skills to improve for this selected role. "
+            "Continue practising and strengthening your existing skills.",
+            styles["BodyText"]
+        ))
+
+
+    content.append(Spacer(1, 15))
+
+    content.append(Paragraph(
+        "<b>Responsible AI Note:</b> This report provides estimated "
+        "resume-to-job skill matching for career guidance only. "
+        "It is not a hiring decision or a guarantee of employment. "
+        "Missing keywords do not necessarily mean a person lacks a skill. "
+        "Please verify important information.",
+        styles["BodyText"]
+    ))
+
+    pdf.build(
+        content,
+        onFirstPage=add_page_footer,
+        onLaterPages=add_page_footer
+    )
+
+    buffer.seek(0)
+    return buffer.getvalue()
 
 # Page configuration
 st.set_page_config(
@@ -315,6 +575,9 @@ if uploaded_file is not None:
                     resume_text = extract_resume_text(
                         uploaded_file
                     )
+                    # Store resume details for PDF report
+                    st.session_state.resume_text = resume_text
+                    st.session_state.resume_filename = uploaded_file.name
 
                     # Store extracted technical skills
                     st.session_state.extracted_skills = extract_skills(
@@ -667,6 +930,35 @@ if st.session_state.results is not None:
                 "All listed required skills were identified "
                 "in your resume!"
             )
+
+
+        # Download Analysis Report
+        st.subheader("📥 Download Your Analysis Report")
+
+        candidate_name, education = extract_candidate_details(
+            st.session_state.resume_text
+        )
+
+        pdf_report = generate_pdf_report(
+            extracted_skills=extracted_skills,
+            results=results,
+            selected_role=selected_role,
+            score=score,
+            matched_skills=matched_skills,
+            missing_skills=missing_skills,
+            roadmap=roadmap,
+            candidate_name=candidate_name,
+            education=education,
+            resume_filename=st.session_state.resume_filename
+        )
+
+        st.download_button(
+            label="⬇️ Download Analysis Report (PDF)",
+            data=pdf_report,
+            file_name="resume_analysis_report.pdf",
+            mime="application/pdf"
+        )
+
 
         st.divider()
 

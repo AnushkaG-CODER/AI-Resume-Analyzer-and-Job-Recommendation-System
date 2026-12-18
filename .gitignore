@@ -18,3 +18,10 @@ Thumbs.db
 
 # Uploaded resumes and private documents
 uploads/
+# Generated reports and temporary resume data
+reports/
+*.log
+
+# Local environment files
+.env.*
+!.env.example
