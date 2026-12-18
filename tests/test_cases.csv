@@ -9,3 +9,5 @@ TC07,Learning roadmap generation,Resume with missing skills,Learning roadmap sho
 TC08,Multiple job recommendations,Technical Resume,Job roles should be ranked by match score,Pass
 TC09,Invalid file format,TXT file,Unsupported format should be rejected,Pass
 TC10,Empty resume,Blank PDF,Appropriate validation message should appear,Pass
+TC11,Resume larger than 5 MB,PDF or DOCX file exceeding 5 MB,File should be rejected with a size-limit message,Pass
+TC12,Normal resume with technical skills,Python Developer resume,Technical skills and relevant job recommendations should be displayed correctly,Pass

@@ -72,7 +72,6 @@ The project uses Natural Language Processing (NLP) techniques, TF-IDF vectorizat
 
 ## 5. Project Structure
 
-```text
 ai_resume_analyzer/
 │
 ├── app.py
@@ -84,21 +83,20 @@ ai_resume_analyzer/
 │
 ├── requirements.txt
 ├── README.md
-├── .env
 ├── .gitignore
 │
+├── .streamlit/
+│   └── config.toml
+│
 ├── data/
-│   ├── job_roles.csv
-│   
+│   └── job_roles.csv
 │
 ├── sample_resumes/
-│
 ├── reports/
 │
 └── tests/
     ├── test_questions.csv
     └── test_cases.csv
-```
 
 ## 6. System Workflow
 
@@ -117,14 +115,14 @@ ai_resume_analyzer/
 
 ### Prerequisites
 
-- Python installed on your system.
+- Python 3.10 or later installed on your system.
 - Visual Studio Code or another Python IDE.
 - Required project files and datasets.
 
 ### Step 1: Clone the Repository
 
 ```bash
-git clone <your-github-repository-url>
+git clone https://github.com/AnushkaG-CODER/AI-Resume-Analyzer-and-Job-Recommendation-System.git
 ```
 
 Alternatively, download the project and extract it to your computer.
@@ -133,17 +131,27 @@ Alternatively, download the project and extract it to your computer.
 
 Open the `ai_resume_analyzer` folder in Visual Studio Code.
 
+
 ### Step 3: Create a Virtual Environment
 
 ```bash
 python -m venv venv
 ```
 
-Activate it on Windows:
+Activate the virtual environment on Windows:
+
+**For Command Prompt:**
 
 ```bash
 venv\Scripts\activate
 ```
+
+**For PowerShell:**
+
+```bash
+.\venv\Scripts\Activate.ps1
+```
+
 
 ### Step 4: Install Dependencies
 
@@ -159,6 +167,7 @@ streamlit run app.py
 
 The application will open in your default web browser.
 
+
 ## 8. How to Use the Application
 
 1. Open the application in your browser.
@@ -168,22 +177,29 @@ The application will open in your default web browser.
 5. Explore the recommended job roles and their estimated match scores.
 6. Select a job role to view matched and missing skills.
 7. Explore the suggested learning roadmap.
-8. Use the recommendations to plan your skill development.
+8. Download your resume analysis report in PDF format.
+9. Use the recommendations to plan your skill development.
+
 
 ## 9. Testing and Validation
 
-The application was tested using different resume profiles and document conditions.
 
-| Test Scenario | Expected Behaviour |
-|---|---|
-| Valid PDF resume | Resume is parsed successfully |
-| Valid DOCX resume | Resume is parsed successfully |
-| Technical resume | Relevant job roles are recommended |
-| Resume with missing skills | Missing skills are identified |
-| Learning roadmap generation | Learning suggestions are displayed |
-| Resume without technical skills | Appropriate message is displayed |
-| Unsupported file format | File is rejected |
-| Empty DOCX resume | Appropriate validation error is displayed |
+| Test Scenario | Expected Behaviour | Status |
+|---|---|---|
+| Valid PDF resume | Resume is parsed successfully | Passed |
+| Valid DOCX resume | Resume is parsed successfully | Passed |
+| Technical resume | Relevant job roles are recommended | Passed |
+| Resume with missing skills | Missing skills are identified | Passed |
+| Learning roadmap generation | Learning suggestions are displayed | Passed |
+| Resume without technical skills | Appropriate message is displayed | Passed |
+| Unsupported file format | File is rejected | Passed |
+| Empty DOCX resume | Appropriate validation error is displayed | Passed |
+| File larger than 5 MB | File is rejected with a size-limit message | Passed |
+| Normal resume with technical skills | Skills and job recommendations are displayed correctly | Passed |
+
+The application was manually tested using different resume profiles
+and document conditions to verify its functionality, input validation,
+and error handling.
 
 Test cases and their execution status are maintained in `tests/test_cases.csv`.
 
@@ -194,6 +210,7 @@ This application is designed to provide career guidance and skill-development su
 Important considerations:
 
 - Matching scores are estimates based on resume content and predefined job-role requirements.
+- Match scores do not represent hiring probability or guarantee job selection.
 - A missing keyword does not necessarily mean that a person lacks the corresponding ability.
 - The system may not recognize every skill, synonym, or professional experience.
 - Users should verify important recommendations before making career decisions.
