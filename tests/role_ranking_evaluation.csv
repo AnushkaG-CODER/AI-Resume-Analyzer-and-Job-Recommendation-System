@@ -1,0 +1,4 @@
+Resume_ID,Expected_Top_Role,Actual_Top_Role,Top_3_Recommendations,Correct_Top_Role,Notes
+Cloud_Engineer,Cloud Engineer,Cloud Engineer,"Cloud Engineer; DevOps Engineer; Python Developer",Yes,Expected role ranked first
+Data_Scientist,Data Scientist,Data Scientist,"Data Scientist; Machine Learning Engineer; Python Developer",Yes,Expected role ranked first
+Cybersecurity_Analyst,Cybersecurity Analyst,Cybersecurity Analyst,"Cybersecurity Analyst; Network Engineer; DevOps Engineer",Yes,Expected role ranked first

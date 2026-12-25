@@ -118,6 +118,12 @@ ai_resume_analyzer/
 9. The roadmap generator provides learning suggestions for skill improvement.
 10. Results are displayed through the Streamlit dashboard.
 
+## 🏗️ System Architecture
+
+The following diagram illustrates the architecture and workflow of the AI Resume Analyzer and Job Recommendation System.
+
+![AI Resume Analyzer Architecture](docs/AI_Resume_Analyzer_Architecture.webp)
+
 ## 7. Installation and Setup
 
 ### Prerequisites
