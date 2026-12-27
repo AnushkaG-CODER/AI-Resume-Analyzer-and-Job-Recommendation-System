@@ -70,13 +70,14 @@ The project uses Natural Language Processing (NLP) techniques, TF-IDF vectorizat
 | DOCX parsing library | Extracting text from Word documents |
 | CSV | Storing job-role and skill datasets |
 
-## 5. Project Structure
 
 
 ## 5. Project Structure
+
+The project is organized into separate Python modules and supporting folders to maintain modularity and make the application easier to understand, test, and maintain.
 
 ```text
-ai_resume_analyzer/
+AI_Resume_Analyzer_and_Job_Recommendation_System/
 │
 ├── app.py
 ├── resume_parser.py
@@ -84,25 +85,46 @@ ai_resume_analyzer/
 ├── skill_extractor.py
 ├── job_matcher.py
 ├── roadmap_generator.py
-│
-├── requirements.txt
-├── README.md
-├── .gitignore
-│
-├── .streamlit/
-│   └── config.toml
+├── evaluate_skills.py
 │
 ├── data/
 │   └── job_roles.csv
 │
-├── sample_resumes/
+├── docs/
+│   └── AI_Resume_Analyzer_Architecture.webp
 │
-├── reports/
+├── tests/
+│   ├── fairness_evaluation.csv
+│   ├── role_evaluation.csv
+│   ├── role_ranking_evaluation.csv
+│   ├── score_consistency_evaluation.csv
+│   ├── skill_evaluation.csv
+│   └── test_cases.csv
 │
-└── tests/
-    ├── test_questions.csv
-    └── test_cases.csv
+├── .streamlit/
+│   └── config.toml
+│
+├── requirements.txt
+├── README.md
+└── .gitignore
 ```
+
+**Description of Important Files and Folders:**
+
+- `app.py`: Main Streamlit application and user interface.
+- `resume_parser.py`: Extracts text from uploaded PDF and DOCX resumes.
+- `text_cleaner.py`: Cleans and normalizes extracted resume text.
+- `skill_extractor.py`: Identifies technical skills from resumes.
+- `job_matcher.py`: Matches extracted skills with job roles and calculates match scores.
+- `roadmap_generator.py`: Generates personalized learning roadmaps.
+- `evaluate_skills.py`: Supports evaluation of skill extraction.
+- `data/job_roles.csv`: Contains job roles and their required skills.
+- `docs/`: Stores project documentation and architecture diagram.
+- `tests/`: Contains test cases and evaluation results.
+- `.streamlit/`: Contains Streamlit application configuration.
+- `requirements.txt`: Lists the Python dependencies required to run the project.
+- `README.md`: Provides project information and setup instructions.
+
 
 
 ## 6. System Workflow
