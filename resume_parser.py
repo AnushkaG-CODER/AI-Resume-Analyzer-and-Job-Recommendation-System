@@ -3,9 +3,11 @@ from pypdf import PdfReader
 from docx import Document
 
 
+
 def extract_resume_text(uploaded_file):
     """
     Extract text from an uploaded PDF or DOCX resume.
+    Preserve PDF layout and line breaks where possible.
     """
 
     file_name = uploaded_file.name.lower()
@@ -13,29 +15,38 @@ def extract_resume_text(uploaded_file):
     try:
         uploaded_file.seek(0)
 
-        # Extract text from PDF
         if file_name.endswith(".pdf"):
-            pdf_reader = PdfReader(uploaded_file)
 
+            pdf_reader = PdfReader(uploaded_file)
             text = ""
 
             for page in pdf_reader.pages:
-                page_text = page.extract_text()
+
+                # Extract PDF text while preserving layout
+                try:
+                    page_text = page.extract_text(
+                        extraction_mode="layout"
+                    )
+                except TypeError:
+                    page_text = page.extract_text()
 
                 if page_text:
                     text += page_text + "\n"
 
-        # Extract text from DOCX
         elif file_name.endswith(".docx"):
+
             document = Document(uploaded_file)
 
-            text = ""
-
-            for paragraph in document.paragraphs:
-                text += paragraph.text + "\n"
+            text = "\n".join(
+                paragraph.text
+                for paragraph in document.paragraphs
+                if paragraph.text.strip()
+            )
 
         else:
-            raise ValueError("Only PDF and DOCX files are supported.")
+            raise ValueError(
+                "Only PDF and DOCX files are supported."
+            )
 
         if not text.strip():
             raise ValueError(
@@ -45,4 +56,6 @@ def extract_resume_text(uploaded_file):
         return text
 
     except Exception as e:
-        raise ValueError(f"Resume extraction failed: {e}")
+        raise ValueError(
+            f"Resume extraction failed: {e}"
+        )

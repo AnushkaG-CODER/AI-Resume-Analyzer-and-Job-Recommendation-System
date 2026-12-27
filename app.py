@@ -26,26 +26,90 @@ from reportlab.platypus import (
 
 def extract_candidate_details(resume_text):
 
+    # Preserve individual lines
     lines = [
         line.strip()
-        for line in resume_text.split("\n")
+        for line in resume_text.splitlines()
         if line.strip()
     ]
 
-    # Extract candidate name from the first suitable line
     candidate_name = "Not identified"
 
-    for line in lines[:8]:
-        if (
-            len(line.split()) in range(2, 5)
-            and not any(char.isdigit() for char in line)
-            and "@" not in line
-            and not any(word in line.lower() for word in [
-                "resume", "curriculum vitae", "phone", "email",
-                "linkedin", "github"
-            ])
+    # Common words that indicate the beginning of a job headline
+    headline_patterns = [
+        r"entry[\s-]*level",
+        r"junior",
+        r"senior",
+        r"experienced",
+        r"professional",
+        r"aspiring",
+        r"cloud engineer",
+        r"software engineer",
+        r"data analyst",
+        r"data scientist",
+        r"machine learning engineer",
+        r"web developer",
+        r"python developer",
+        r"frontend developer",
+        r"backend developer",
+        r"full stack developer",
+        r"cybersecurity analyst",
+        r"network engineer"
+    ]
+
+    headline_regex = re.compile(
+        "|".join(headline_patterns),
+        re.IGNORECASE
+    )
+
+    # Search the first few lines for the candidate name
+    for line in lines[:12]:
+
+        # Remove the job headline if it is joined to the name
+        headline_match = headline_regex.search(line)
+
+        if headline_match:
+            line = line[:headline_match.start()].strip()
+
+        # Remove unwanted punctuation around the name
+        line = line.strip(" :-|,.")
+
+        words = line.split()
+
+        # Candidate name should contain 2 to 4 words
+        if not 2 <= len(words) <= 4:
+            continue
+
+        # Reject lines containing numbers or contact information
+        if any(char.isdigit() for char in line):
+            continue
+
+        if any(char in line for char in ["@", "/", "\\", "_"]):
+            continue
+
+        # Reject common resume section headings
+        excluded = {
+            "professional summary", "summary",
+            "career objective", "objective",
+            "profile", "professional profile",
+            "about me", "contact",
+            "contact details", "technical skills",
+            "skills", "education", "work experience",
+            "professional experience", "experience",
+            "projects", "certifications",
+            "achievements", "internships",
+            "languages", "declaration", "resume"
+        }
+
+        if line.lower() in excluded:
+            continue
+
+        # Accept alphabetic names with spaces, initials or hyphens
+        if re.fullmatch(
+            r"[A-Za-z][A-Za-z'.-]*(?:\s+[A-Za-z][A-Za-z'.-]*){1,3}",
+            line
         ):
-            candidate_name = line
+            candidate_name = line.title()
             break
 
     # Extract education information
